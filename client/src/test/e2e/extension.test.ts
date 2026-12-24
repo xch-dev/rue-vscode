@@ -1,5 +1,7 @@
 import * as assert from "assert";
 import { execFileSync } from "child_process";
+import * as fs from "fs";
+import * as os from "os";
 import * as path from "path";
 import {
   CodeAction,
@@ -87,7 +89,16 @@ suite("Extension", () => {
     await workspace.applyEdit(edit);
   }
 
+  const setServer = (server: string | undefined) =>
+    workspace
+      .getConfiguration("rue")
+      .update("server.path", server, ConfigurationTarget.Global);
+
+  suiteTeardown(() => setServer(undefined));
+
   suiteSetup(async () => {
+    await setServer(undefined);
+
     const [folder] = workspace.workspaceFolders!;
     document = await workspace.openTextDocument(
       path.join(folder.uri.fsPath, "puzzles/main.rue")
@@ -107,10 +118,64 @@ suite("Extension", () => {
   });
 
   test("starts the server once the setting says where it is", async () => {
-    await workspace
-      .getConfiguration("rue")
-      .update("server.path", SERVER, ConfigurationTarget.Global);
+    await setServer(SERVER);
     await eventually("the server", answers);
+  });
+
+  suite("With a server that doesn't start", () => {
+    let directory: string;
+
+    /** The process of each time that the fake server was started, and whether it's running. */
+    const processes = () =>
+      fs
+        .readFileSync(path.join(directory, "log"), "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((pid) => {
+          try {
+            return process.kill(Number(pid), 0);
+          } catch {
+            return false;
+          }
+        });
+
+    /** Uses a server that runs the script instead of answering, and waits for it to run. */
+    async function useFake(script: string) {
+      const server = path.join(directory, "rue-lsp");
+      const log = JSON.stringify(path.join(directory, "log"));
+      fs.writeFileSync(path.join(directory, "log"), "");
+      fs.writeFileSync(
+        server,
+        `#!/usr/bin/env node\nrequire("fs").appendFileSync(${log}, process.pid + "\\n");\n${script}\n`,
+        { mode: 0o755 }
+      );
+      await setServer(server);
+      await eventually("the fake server", () => processes().length > 0);
+    }
+
+    suiteSetup(function () {
+      if (process.platform === "win32") {
+        this.skip();
+      }
+      directory = fs.mkdtempSync(path.join(os.tmpdir(), "rue-fake-"));
+    });
+
+    suiteTeardown(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+    test("doesn't start it again once it's stopped", async () => {
+      await useFake("setTimeout(() => process.exit(1), 500);");
+      await commands.executeCommand("rue-language.stopServer");
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      assert.deepStrictEqual(processes(), [false]);
+    });
+
+    test("kills it if it never answers", async () => {
+      await setServer(undefined);
+      await useFake("setInterval(() => {}, 1000);");
+      await setServer(SERVER);
+      await eventually("the server", answers);
+      assert.deepStrictEqual(processes(), [false]);
+    });
   });
 
   test("can be stopped, started and restarted", async () => {

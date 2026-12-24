@@ -1,3 +1,4 @@
+import { existsSync } from "fs";
 import {
   commands,
   env,
@@ -8,12 +9,9 @@ import {
   workspace,
 } from "vscode";
 
-import {
-  LanguageClient,
-  RevealOutputChannelOn,
-  State,
-} from "vscode-languageclient/node";
+import { RevealOutputChannelOn, State } from "vscode-languageclient/node";
 
+import { RueClient } from "./client";
 import {
   defaultLookup,
   findServer,
@@ -24,14 +22,11 @@ import {
 const INSTALLATION_GUIDE = "https://rue-lang.com/docs/installation";
 const IGNORE_OUTDATED = "ignoreOutdatedServer";
 
-/** How long to wait for a server that's still starting before giving up on stopping it. */
-const START_TIMEOUT = 5000;
-
 let context: ExtensionContext;
 let output: OutputChannel;
 
 /** The client of the server that was last started, unless it was stopped since. */
-let client: LanguageClient | undefined;
+let client: RueClient | undefined;
 
 /** Starting and stopping are done one at a time, in the order they were asked for. */
 let queue: Promise<void> = Promise.resolve();
@@ -73,57 +68,49 @@ function enqueue(task: () => void | Promise<void>): Promise<void> {
 
 async function restartServer() {
   await stopServer();
-  startServer();
+  await startServer();
 }
 
 /**
  * Starts the server, unless it's already running. This doesn't wait for it to be ready, so that one
  * that never is can still be restarted.
- *
- * Each start has a client of its own, since one that couldn't start its server can't be used again.
  */
-function startServer() {
+async function startServer() {
   if (client && client.state !== State.Stopped) {
     return;
   }
 
+  // One that couldn't start its server can't be used again
+  await stopServer();
+
   const settings = workspace.getConfiguration("rue");
-  const server = findServer(
-    defaultLookup(
-      settings.get("server.path", ""),
-      workspace.workspaceFolders?.find(({ uri }) => uri.scheme === "file")?.uri
-        .fsPath
-    )
-  );
+  const folder = workspace.workspaceFolders?.find(
+    ({ uri }) => uri.scheme === "file" && existsSync(uri.fsPath)
+  )?.uri.fsPath;
+  const server = findServer(defaultLookup(settings.get("server.path", ""), folder));
 
   if (!("command" in server)) {
-    client = undefined;
     void reportMissingServer(server);
     return;
   }
 
   output.appendLine(`Starting ${server.command}`);
 
-  const started = new LanguageClient(
-    "rue-language",
-    "Rue Language Server",
-    { command: server.command },
-    {
-      documentSelector: [{ scheme: "file", language: "rue" }],
-      outputChannel: output,
-      // Failed requests are only logged. Otherwise, saving a file that has a syntax error shows an
-      // error each time if it's formatted on save, since it can't be. A server that doesn't start or
-      // that keeps crashing is still shown
-      revealOutputChannelOn: RevealOutputChannelOn.Never,
-      // The server reads which inlay hints to show from these when it starts
-      initializationOptions: { inlayHints: settings.get("inlayHints") },
-      synchronize: {
-        // Sends the `rue` settings to the server whenever they change. The server registers its own
-        // watchers for `.rue` files and `Rue.toml`
-        configurationSection: "rue",
-      },
-    }
-  );
+  const started = new RueClient(server.command, folder, {
+    documentSelector: [{ scheme: "file", language: "rue" }],
+    outputChannel: output,
+    // Failed requests are only logged. Otherwise, saving a file that has a syntax error shows an
+    // error each time if it's formatted on save, since it can't be. A server that doesn't start or
+    // that keeps crashing is still shown
+    revealOutputChannelOn: RevealOutputChannelOn.Never,
+    // The server reads which inlay hints to show from these when it starts
+    initializationOptions: { inlayHints: settings.get("inlayHints") },
+    synchronize: {
+      // Sends the `rue` settings to the server whenever they change. The server registers its own
+      // watchers for `.rue` files and `Rue.toml`
+      configurationSection: "rue",
+    },
+  });
 
   client = started;
 
@@ -137,36 +124,7 @@ function startServer() {
 async function stopServer() {
   const stopped = client;
   client = undefined;
-
-  if (!stopped) {
-    return;
-  }
-
-  // A server can't be stopped until it has started
-  if (stopped.state === State.Starting) {
-    const started = stopped.start().then(
-      () => true,
-      () => true
-    );
-    const timeout = new Promise<boolean>((resolve) =>
-      setTimeout(() => resolve(false), START_TIMEOUT)
-    );
-
-    if (!(await Promise.race([started, timeout]))) {
-      output.appendLine("The server didn't start in time, so it's left behind");
-      void started.then(() => stopRunning(stopped));
-      return;
-    }
-  }
-
-  await stopRunning(stopped);
-}
-
-async function stopRunning(stopped: LanguageClient) {
-  if (stopped.state === State.Running) {
-    // The client logs why the server didn't shut down, and then kills it
-    await stopped.stop().catch(() => undefined);
-  }
+  await stopped?.shutDown();
 }
 
 async function reportMissingServer(
@@ -202,8 +160,15 @@ async function reportMissingServer(
   }
 }
 
-async function reportOutdatedServer(started: LanguageClient) {
-  const missing = missingFeatures(started.initializeResult?.capabilities ?? {});
+async function reportOutdatedServer(started: RueClient) {
+  const capabilities = started.initializeResult?.capabilities;
+
+  // It may have been stopped already
+  if (!capabilities || started !== client) {
+    return;
+  }
+
+  const missing = missingFeatures(capabilities);
 
   if (missing.length === 0) {
     return;
@@ -211,7 +176,7 @@ async function reportOutdatedServer(started: LanguageClient) {
 
   const message =
     `This version of the Rue language server is out of date, so it doesn't have ${missing.join(", ")}. ` +
-    "Update it with `cargo install rue-lsp`.";
+    'To update it, run "Rue: Stop Server", then `cargo install rue-lsp`, and then "Rue: Start Server".';
 
   output.appendLine(message);
 

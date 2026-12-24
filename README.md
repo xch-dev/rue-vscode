@@ -21,7 +21,9 @@ cargo install rue-lsp
 ```
 
 Then open a Rue file, or run **Rue: Restart Server** from the Command Palette if one is already open.
-Run both again to update the server. Renaming, signature help, inlay hints, the outline and workspace
+
+To update the server, run **Rue: Stop Server**, the same `cargo install` command, and then **Rue: Start Server**.
+Renaming, signature help, inlay hints, the outline and workspace
 symbols need version 0.13 or later.
 
 The extension uses the first of these that's set or exists:
@@ -39,7 +41,7 @@ If the server doesn't start, its log is under **Rue Language Server** in the Out
 | -------------------------------- | ------- | -------------------------------------------------------------------------------------------- |
 | `rue.server.path`                |         | The path of `rue-lsp`, if it isn't found on its own.                                         |
 | `rue.inlayHints.types`           | `true`  | Show the types of `let` bindings and lambda parameters that don't have one written.          |
-| `rue.inlayHints.genericArguments` | `true` | Show the generic arguments that were inferred for a call.                                    |
+| `rue.inlayHints.genericArguments` | `true`  | Show the generic arguments that were inferred for a call.                                    |
 | `rue.inlayHints.parameterNames`  | `true`  | Show the names of the parameters that the arguments of a call are for.                       |
 
 ## Formatting

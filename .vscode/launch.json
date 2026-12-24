@@ -23,6 +23,7 @@
 			"args": [
 				"--extensionDevelopmentPath=${workspaceRoot}",
 				"--extensionTestsPath=${workspaceRoot}/client/out/test/e2e",
+				"--user-data-dir=${workspaceRoot}/.vscode-test/user",
 				"${workspaceRoot}/client/testFixture/project"
 			],
 			"env": {

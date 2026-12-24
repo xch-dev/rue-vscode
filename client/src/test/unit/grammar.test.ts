@@ -244,6 +244,18 @@ suite("Grammar", () => {
       ]
     ));
 
+  test("generic arguments of types in capital letters", () =>
+    check("let a: ABC<Int> = MAX<3 && b > c; f(MAX<a); fn g() -> ABC<A> {}", [
+      ["ABC", "entity.name.type.rue"],
+      ["<", angle],
+      [">", angle],
+      ["<", compare],
+      [">", compare],
+      ["<", compare],
+      ["<", angle],
+      [">", angle],
+    ]));
+
   test("generic arguments of types in expressions", () =>
     check("shapes::Pair::<Int> { x: List::<Int> {}, y: pair::<Int> }", [
       ["Pair", "entity.name.type.rue"],
