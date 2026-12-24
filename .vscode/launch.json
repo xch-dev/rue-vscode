@@ -8,10 +8,7 @@
 			"name": "Launch Client",
 			"runtimeExecutable": "${execPath}",
 			"args": ["--extensionDevelopmentPath=${workspaceRoot}"],
-			"outFiles": [
-				"${workspaceRoot}/client/out/**/*.js",
-				"${workspaceRoot}/server/out/**/*.js"
-			],
+			"outFiles": ["${workspaceRoot}/client/out/**/*.js"],
 			"autoAttachChildProcesses": true,
 			"preLaunchTask": {
 				"type": "npm",
@@ -25,9 +22,12 @@
 			"runtimeExecutable": "${execPath}",
 			"args": [
 				"--extensionDevelopmentPath=${workspaceRoot}",
-				"--extensionTestsPath=${workspaceRoot}/client/out/test/index",
-				"${workspaceRoot}/client/testFixture"
+				"--extensionTestsPath=${workspaceRoot}/client/out/test/e2e",
+				"${workspaceRoot}/client/testFixture/project"
 			],
+			"env": {
+				"SERVER_PATH": "missing-rue-lsp"
+			},
 			"outFiles": ["${workspaceRoot}/client/out/test/**/*.js"]
 		}
 	]

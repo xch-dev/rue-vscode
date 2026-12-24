@@ -143,16 +143,17 @@ suite("Extension", () => {
     const diagnostic = await eventually<Diagnostic>("the diagnostic", () =>
       languages
         .getDiagnostics(document.uri)
-        .find(({ code }) => code === "unused_binding")
+        .find(({ code }) => code === "unnecessary_return")
     );
-    assert.strictEqual(document.getText(diagnostic.range), "unused");
+    assert.match(document.getText(diagnostic.range), /return/);
 
     const actions = await provide<CodeAction[]>(
       "executeCodeActionProvider",
       document.uri,
       diagnostic.range
     );
-    assert.ok(actions.some(({ edit }) => edit), JSON.stringify(actions));
+    const fix = actions.find(({ edit }) => edit?.has(document.uri));
+    assert.ok(fix, JSON.stringify(actions));
   });
 
   test("definitions and references", async () => {
@@ -305,13 +306,15 @@ suite("Extension", () => {
   });
 
   test("the enter key, brackets and comments", async () => {
-    const editor = window.activeTextEditor!;
+    const editor = await window.showTextDocument(document);
     const original = document.getText();
 
     const typed = async (text: string, line: number, run: () => Thenable<unknown>) => {
       await setText(text);
       const { end } = document.lineAt(line).range;
       editor.selection = new Selection(end, end);
+      // Closing brackets are only outdented once the lines before them have been highlighted
+      await new Promise((resolve) => setTimeout(resolve, 300));
       await run();
       return document.getText().replace(/\r\n/g, "\n");
     };

@@ -11,6 +11,5 @@ fn add(left: Int, right: Int) -> Int {
 
 fn main(point: Point) -> Int {
     let sum = add(point.x, point.y);
-    let unused = 1;
-    sum
+    return sum;
 }
