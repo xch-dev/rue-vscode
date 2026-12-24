@@ -256,6 +256,23 @@ suite("Grammar", () => {
       [">", angle],
     ]));
 
+  for (const rest of [
+    "> && y {",
+    "> + 1",
+    "> - 1",
+    '> from "x";',
+    "> // comment",
+    "\n    Int,\n>;",
+  ]) {
+    test(`\`ABC<Int${rest}\``, () => {
+      const type = rest.startsWith("\n") ? "ABC<" : "ABC<Int";
+      return check(`x is ${type}${rest}`, [
+        ["<", angle],
+        [">", angle],
+      ]);
+    });
+  }
+
   test("generic arguments of types in expressions", () =>
     check("shapes::Pair::<Int> { x: List::<Int> {}, y: pair::<Int> }", [
       ["Pair", "entity.name.type.rue"],

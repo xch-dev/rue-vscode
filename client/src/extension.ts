@@ -116,8 +116,8 @@ async function startServer() {
 
   started.start().then(
     () => reportOutdatedServer(started),
-    // The client has already shown the error
-    () => undefined
+    // The client has already shown the error, but the server may still be running
+    () => started.shutDown()
   );
 }
 

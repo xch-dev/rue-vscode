@@ -158,7 +158,7 @@
         },
         {
           "comment": "generic arguments of a type, such as `List<Int>`. One in capital letters could be a constant that's compared, such as `MAX<value`, so it needs a `>` that ends a type",
-          "begin": "\\b(?![A-Z]{2}[A-Z0-9_]*<(?![^;{}=&]*>\\s*(?:[,;)\\]{}=|>]|$)))(_?[A-Z][a-zA-Z0-9_]*)(<)(?![<=])",
+          "begin": "\\b(?![A-Z]{2}[A-Z0-9_]*<(?!\\s*$|[^;{}=&]*>(?:\\s*(?:[,;)\\]{}=|>]|&&|//|/\\*|from\\b|$)|\\s+[-+*/%^]\\s)))(_?[A-Z][a-zA-Z0-9_]*)(<)(?![<=])",
           "beginCaptures": {
             "1": { "patterns": [{ "include": "#types" }] },
             "2": { "name": "punctuation.brackets.angle.rue" }

@@ -162,11 +162,16 @@ suite("Extension", () => {
 
     suiteTeardown(() => fs.rmSync(directory, { recursive: true, force: true }));
 
-    test("doesn't start it again once it's stopped", async () => {
+    test("doesn't start it again if it crashes or it's stopped", async () => {
       await useFake("setTimeout(() => process.exit(1), 500);");
-      await commands.executeCommand("rue-language.stopServer");
       await new Promise((resolve) => setTimeout(resolve, 2000));
       assert.deepStrictEqual(processes(), [false]);
+
+      await commands.executeCommand("rue-language.startServer");
+      await eventually("it to start again", () => processes().length > 1);
+      await commands.executeCommand("rue-language.stopServer");
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      assert.deepStrictEqual(processes(), [false, false]);
     });
 
     test("kills it if it never answers", async () => {
