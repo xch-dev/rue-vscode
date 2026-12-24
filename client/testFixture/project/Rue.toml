@@ -1,0 +1,5 @@
+[compiler]
+entrypoint = "puzzles"
+
+[formatter]
+indent_width = 2

@@ -1,0 +1,1 @@
+Rue files copied unchanged from [xch-dev/rue](https://github.com/xch-dev/rue) at `6202f760`, which is licensed under the Apache License 2.0. The grammar tests check that every token in them is highlighted as what it is.

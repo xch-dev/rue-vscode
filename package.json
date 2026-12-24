@@ -4,19 +4,26 @@
   "description": "Language support and LSP client for the Rue programming language",
   "author": "Brandon Haggstrom",
   "license": "MIT",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "icon": "images/rue.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rigidity/rue-vscode"
+    "url": "https://github.com/xch-dev/rue-vscode"
   },
   "publisher": "Rigidity",
-  "categories": [],
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters"
+  ],
   "keywords": [
-    "multi-root ready"
+    "rue",
+    "chia",
+    "clvm",
+    "chialisp"
   ],
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.82.0"
   },
   "activationEvents": [],
   "main": "./client/out/extension",
@@ -43,6 +50,12 @@
     "configuration": {
       "title": "Rue",
       "properties": {
+        "rue.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "The path of the `rue-lsp` language server. When it's empty, the `SERVER_PATH` environment variable is used if it's set, then `rue-lsp` on the `PATH`, and then `~/.cargo/bin/rue-lsp`, which is where `cargo install rue-lsp` puts it."
+        },
         "rue.inlayHints.types": {
           "type": "boolean",
           "default": true,
@@ -89,15 +102,18 @@
     "watch": "tsc -b -w",
     "lint": "eslint ./client/src --ext .ts,.tsx",
     "postinstall": "cd client && npm install && cd ..",
-    "test": "sh ./scripts/e2e.sh"
+    "test": "npm run compile && mocha --ui tdd client/out/test/unit",
+    "test:e2e": "npm run compile && node client/out/test/runE2e"
   },
   "devDependencies": {
-    "@types/mocha": "^10.0.6",
-    "@types/node": "^18.14.6",
-    "@typescript-eslint/eslint-plugin": "^7.1.0",
-    "@typescript-eslint/parser": "^7.1.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^18.19.130",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
     "eslint": "^8.57.0",
-    "mocha": "^10.3.0",
-    "typescript": "^5.3.3"
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.3",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
   }
 }
