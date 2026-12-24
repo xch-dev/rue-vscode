@@ -4,8 +4,11 @@
     "target": "es2020",
     "lib": ["es2020"],
     "outDir": "out",
+    "tsBuildInfoFile": "out/.tsbuildinfo",
     "rootDir": "src",
-    "sourceMap": true
+    "sourceMap": true,
+    "strict": true,
+    "skipLibCheck": true
   },
   "include": ["src"],
   "exclude": ["node_modules", ".vscode-test"]

@@ -1,0 +1,16 @@
+/// A point.
+struct Point {
+    x: Int,
+    y: Int,
+}
+
+/// Adds two numbers.
+fn add(left: Int, right: Int) -> Int {
+    left + right
+}
+
+fn main(point: Point) -> Int {
+    let sum = add(point.x, point.y);
+    let unused = 1;
+    sum
+}

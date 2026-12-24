@@ -1,22 +1,16 @@
 {
-  "name": "lsp-sample-client",
-  "description": "VSCode part of a language server",
-  "author": "Microsoft Corporation",
-  "license": "MIT",
+  "name": "rue-language-client",
+  "private": true,
+  "description": "The VS Code extension for the Rue programming language, which runs its language server",
   "version": "0.0.1",
-  "publisher": "vscode",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Microsoft/vscode-extension-samples"
-  },
   "engines": {
-    "vscode": "^1.75.0"
+    "vscode": "^1.82.0"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
-    "@types/vscode": "^1.75.1",
-    "@vscode/test-electron": "^2.3.9"
+    "@types/vscode": "~1.82.0",
+    "@vscode/test-electron": "^2.5.2"
   }
 }
