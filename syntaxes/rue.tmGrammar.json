@@ -202,9 +202,9 @@
     },
 
     "functions": {
-      "comment": "function call",
+      "comment": "function call, or a function with generic arguments, which types can have too",
       "name": "entity.name.function.rue",
-      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*(?:\\(|::\\s*<))"
+      "match": "\\b(?:[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*\\()|(?!_?[A-Z])[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*::\\s*<))"
     },
 
     "for-expressions": {

@@ -244,6 +244,14 @@ suite("Grammar", () => {
       ]
     ));
 
+  test("generic arguments of types in expressions", () =>
+    check("shapes::Pair::<Int> { x: List::<Int> {}, y: pair::<Int> }", [
+      ["Pair", "entity.name.type.rue"],
+      ["<", angle],
+      ["List", "entity.name.type.primitive.rue"],
+      ["pair", func],
+    ]));
+
   test("generics on several lines, before an `=`", () =>
     check("let x: List<\n    Int,\n>= a > b;", [
       ["<", angle],

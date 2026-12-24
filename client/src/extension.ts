@@ -8,7 +8,11 @@ import {
   workspace,
 } from "vscode";
 
-import { LanguageClient, State } from "vscode-languageclient/node";
+import {
+  LanguageClient,
+  RevealOutputChannelOn,
+  State,
+} from "vscode-languageclient/node";
 
 import {
   defaultLookup,
@@ -107,6 +111,10 @@ function startServer() {
     {
       documentSelector: [{ scheme: "file", language: "rue" }],
       outputChannel: output,
+      // Failed requests are only logged. Otherwise, saving a file that has a syntax error shows an
+      // error each time if it's formatted on save, since it can't be. A server that doesn't start or
+      // that keeps crashing is still shown
+      revealOutputChannelOn: RevealOutputChannelOn.Never,
       // The server reads which inlay hints to show from these when it starts
       initializationOptions: { inlayHints: settings.get("inlayHints") },
       synchronize: {
